@@ -5,14 +5,17 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
+  Activity,
   Bell,
   Clock,
-  HelpCircle,
+  Database,
+  FileText,
   LayoutGrid,
+  LogIn,
   Menu,
+  Network,
   Pin,
   Search,
-  Shield,
   UserRound,
   Volume2,
   VolumeX,
@@ -242,84 +245,96 @@ export function VtScadaShell({ children }: { children: React.ReactNode }) {
 
         {/* Quick Site & Page Directory Drawer */}
         {navOpen && (
-          <div className="absolute inset-0 z-50 flex bg-black/50 backdrop-blur-[1px]">
-            <div className="flex h-full w-80 flex-col border-r border-[#00D4FF]/50 bg-[#021436] shadow-2xl">
-              <div className="flex items-center justify-between border-b border-[#0D4A80] bg-[#041E48] px-3 py-2">
-                <span className="text-xs font-bold tracking-wider text-[#00D4FF] uppercase">
-                  VTScada Page &amp; Site Directory
+          <div className="absolute inset-0 z-50 flex bg-black/60 backdrop-blur-xs">
+            <div className="flex h-full w-84 flex-col border-r border-[#00D4FF]/45 bg-[#041434]/95 shadow-2xl backdrop-blur-xl">
+              <div className="flex items-center justify-between border-b border-[#00D4FF]/25 bg-[#061c48]/90 px-4 py-3">
+                <span className="font-robotic text-sm font-bold tracking-wide text-[#00FFFF]">
+                  RMMS Navigation
                 </span>
                 <button
                   type="button"
                   onClick={() => setNavOpen(false)}
-                  className="rounded p-1 text-[#94A3B8] hover:bg-[#0D4A80] hover:text-white"
+                  className="rounded p-1 text-[#CBD5E1] hover:bg-[#0D4A80] hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="border-b border-[#0D4A80] p-2.5">
-                <div className="flex flex-col gap-1">
-                  {[
-                    { href: "/", label: "Overview & MapSite (EMS)", active: pathname === "/" },
-                    { href: "/sites", label: "Site Directory (38 Airports)", active: pathname === "/sites" },
-                    { href: "/network", label: "Network & Tunnel Links", active: pathname.startsWith("/network") },
-                    { href: "/data-monitor", label: "Data Monitor (Param Matrix)", active: pathname.startsWith("/data-monitor") },
-                    { href: "/reports", label: "MOS 172 Reports & Export", active: pathname.startsWith("/reports") },
-                  ].map((item) => (
+              <div className="vt-scroll flex-1 overflow-y-auto p-3 space-y-4">
+                {/* Main Operational Pages */}
+                <div>
+                  <div className="mb-1.5 px-2 text-[11px] font-bold tracking-wider text-[#94A3B8] uppercase">
+                    Operational Console
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    {[
+                      { href: "/", label: "Overview & MapSite", icon: LayoutGrid, active: pathname === "/" },
+                      { href: "/sites", label: "Site Directory (38 Airports)", icon: Activity, active: pathname === "/sites" },
+                      { href: "/network", label: "Network & Tunnel Links", icon: Network, active: pathname.startsWith("/network") },
+                      { href: "/data-monitor", label: "Data Monitor Matrix", icon: Database, active: pathname.startsWith("/data-monitor") },
+                      { href: "/reports", label: "MOS 172 Reports", icon: FileText, active: pathname.startsWith("/reports") },
+                    ].map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setNavOpen(false)}
+                          className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium transition ${
+                            item.active
+                              ? "border border-[#00D4FF]/60 bg-[#0080FF]/25 text-white"
+                              : "text-[#E2E8F0] hover:bg-[#0D4A80]/45 hover:text-white"
+                          }`}
+                        >
+                          <Icon className={`h-4 w-4 shrink-0 ${item.active ? "text-[#00FFFF]" : "text-[#94A3B8]"}`} />
+                          <span>{item.label}</span>
+                        </Link>
+                      );
+                    })}
                     <Link
-                      key={item.href}
-                      href={item.href}
+                      href="/alarms"
                       onClick={() => setNavOpen(false)}
-                      className={`rounded px-2.5 py-1.5 text-xs font-medium ${
-                        item.active
-                          ? "bg-[#0080FF]/30 text-[#00FFFF] border border-[#00D4FF]/50"
-                          : "text-[#CBD5E1] hover:bg-[#0D4A80]/50"
+                      className={`flex items-center justify-between rounded-md px-3 py-2 text-[13px] font-medium transition ${
+                        pathname.startsWith("/alarms")
+                          ? "border border-[#00D4FF]/60 bg-[#0080FF]/25 text-white"
+                          : "text-[#E2E8F0] hover:bg-[#0D4A80]/45 hover:text-white"
                       }`}
                     >
-                      {item.label}
-                    </Link>
-                  ))}
-                  <Link
-                    href="/alarms"
-                    onClick={() => setNavOpen(false)}
-                    className={`flex items-center justify-between rounded px-2.5 py-1.5 text-xs font-medium ${
-                      pathname.startsWith("/alarms")
-                        ? "bg-[#0080FF]/30 text-[#00FFFF] border border-[#00D4FF]/50"
-                        : "text-[#CBD5E1] hover:bg-[#0D4A80]/50"
-                    }`}
-                  >
-                    <span>Alarm Page (ISA-18.2)</span>
-                    {unackedCount > 0 && (
-                      <span className="rounded bg-[#DC2626] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
-                        {unackedCount}
+                      <span className="flex items-center gap-2.5">
+                        <Bell className={`h-4 w-4 shrink-0 ${unackedCount > 0 ? "text-[#EF4444]" : "text-[#94A3B8]"}`} />
+                        <span>Alarm Console</span>
                       </span>
-                    )}
-                  </Link>
+                      {unackedCount > 0 && (
+                        <span className="rounded bg-[#DC2626] px-2 py-0.5 font-mono text-[11px] font-bold text-white">
+                          {unackedCount}
+                        </span>
+                      )}
+                    </Link>
+                  </div>
                 </div>
 
-                <div className="mt-2.5 border-t border-[#0D4A80] pt-2">
-                  <div className="mb-1 px-1 text-[10px] font-bold tracking-wider text-[#94A3B8] uppercase">
+                {/* Admin & Master Data */}
+                <div className="border-t border-[#00D4FF]/20 pt-3">
+                  <div className="mb-1.5 px-2 text-[11px] font-bold tracking-wider text-[#94A3B8] uppercase">
                     Admin &amp; Master Data
                   </div>
-                  <div className="grid grid-cols-2 gap-1">
+                  <div className="grid grid-cols-2 gap-1.5">
                     {[
-                      { href: "/admin", label: "Admin & Audit", icon: Shield },
-                      { href: "/master-data/sites", label: "MD: Sites" },
-                      { href: "/master-data/equipment", label: "MD: Equip" },
-                      { href: "/master-data/users", label: "MD: Users" },
-                      { href: "/master-data/roles", label: "MD: Roles" },
-                      { href: "/profile", label: "Profile", icon: UserRound },
-                      { href: "/help", label: "Help", icon: HelpCircle },
-                      { href: "/login", label: "Login" },
+                      { href: "/admin", label: "Admin & Audit" },
+                      { href: "/master-data/sites", label: "Master Sites" },
+                      { href: "/master-data/equipment", label: "Master Equip" },
+                      { href: "/master-data/users", label: "Master Users" },
+                      { href: "/master-data/roles", label: "Master Roles" },
+                      { href: "/help", label: "Help & Guide" },
                     ].map((item) => (
                       <Link
                         key={item.href}
                         href={item.href}
                         onClick={() => setNavOpen(false)}
-                        className={`rounded px-2 py-1 text-[11px] font-medium ${
+                        className={`rounded-md px-2.5 py-2 text-xs font-medium transition ${
                           pathname === item.href
-                            ? "bg-[#005E78] text-white"
-                            : "text-[#CBD5E1] hover:bg-[#0D4A80]/50"
+                            ? "border border-[#00D4FF]/60 bg-[#005E78] text-white"
+                            : "bg-[#020B1F]/50 text-[#E2E8F0] hover:bg-[#0D4A80]/50 hover:text-white"
                         }`}
                       >
                         {item.label}
@@ -328,52 +343,84 @@ export function VtScadaShell({ children }: { children: React.ReactNode }) {
                   </div>
                 </div>
 
-                <div className="relative mt-2.5">
-                  <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
-                  <input
-                    type="text"
-                    value={siteQuery}
-                    onChange={(e) => setSiteQuery(e.target.value)}
-                    placeholder="Filter ICAO / Airport..."
-                    className="w-full rounded border border-[#0D4A80] bg-[#001237] py-1.5 pl-7 pr-2 text-xs text-white placeholder-[#64748B] focus:border-[#00D4FF] focus:outline-none"
-                  />
+                {/* Account: Profile & Login */}
+                <div className="border-t border-[#00D4FF]/20 pt-3">
+                  <div className="mb-1.5 px-2 text-[11px] font-bold tracking-wider text-[#94A3B8] uppercase">
+                    Operator Account
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <Link
+                      href="/profile"
+                      onClick={() => setNavOpen(false)}
+                      className={`flex items-center gap-2 rounded-md px-2.5 py-2 text-xs font-medium transition ${
+                        pathname === "/profile"
+                          ? "border border-[#00D4FF]/60 bg-[#005E78] text-white"
+                          : "bg-[#020B1F]/50 text-[#E2E8F0] hover:bg-[#0D4A80]/50 hover:text-white"
+                      }`}
+                    >
+                      <UserRound className="h-3.5 w-3.5 text-[#00FFFF]" />
+                      <span>Profile</span>
+                    </Link>
+                    <Link
+                      href="/login"
+                      onClick={() => setNavOpen(false)}
+                      className="flex items-center gap-2 rounded-md bg-[#020B1F]/50 px-2.5 py-2 text-xs font-medium text-[#E2E8F0] transition hover:bg-[#0D4A80]/50 hover:text-white"
+                    >
+                      <LogIn className="h-3.5 w-3.5 text-[#7EF9A3]" />
+                      <span>Login / Switch</span>
+                    </Link>
+                  </div>
                 </div>
-              </div>
 
-              <div className="vt-scroll flex-1 overflow-y-auto p-2">
-                <div className="space-y-1">
-                  {filteredSites.map((site) => {
-                    const active = pathname === `/sites/${site.code}`;
-                    const dotColor =
-                      site.connectionStatus === "CONNECTION TO CENTRAL OFF"
-                        ? "bg-[#64748B]"
-                        : site.eqState === "alarm"
-                          ? "bg-[#EF4444]"
-                          : site.eqState === "warning"
-                            ? "bg-[#F97316]"
-                            : "bg-[#22C55E]";
-                    return (
-                      <Link
-                        key={site.code}
-                        href={`/sites/${site.code}`}
-                        onClick={() => setNavOpen(false)}
-                        className={`flex items-center justify-between rounded px-2 py-1.5 text-xs transition-colors ${
-                          active
-                            ? "bg-[#0080FF]/30 text-[#00FFFF] border border-[#00D4FF]/40"
-                            : "text-[#CBD5E1] hover:bg-[#0D4A80]/40"
-                        }`}
-                      >
-                        <div className="flex min-w-0 items-center gap-2">
-                          <span className={`h-2 w-2 shrink-0 rounded-full ${dotColor}`} />
-                          <span className="font-mono font-bold text-[#00D4FF]">{site.icao}</span>
-                          <span className="truncate text-[#E2E8F0]">{site.name}</span>
-                        </div>
-                        <span className="ml-2 shrink-0 font-mono text-[10px] text-[#94A3B8] tabular-nums">
-                          {site.adjAvg}
-                        </span>
-                      </Link>
-                    );
-                  })}
+                {/* Quick Site Jump */}
+                <div className="border-t border-[#00D4FF]/20 pt-3">
+                  <div className="mb-1.5 px-2 text-[11px] font-bold tracking-wider text-[#94A3B8] uppercase">
+                    Quick Site Jump (38)
+                  </div>
+                  <div className="relative mb-2">
+                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#00D4FF]" />
+                    <input
+                      type="text"
+                      value={siteQuery}
+                      onChange={(e) => setSiteQuery(e.target.value)}
+                      placeholder="Search ICAO / Airport..."
+                      className="w-full rounded-md border border-[#00D4FF]/35 bg-[#020B1F]/80 py-1.5 pl-8 pr-2 text-xs text-white placeholder-[#64748B] focus:border-[#00FFFF] focus:outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    {filteredSites.map((site) => {
+                      const active = pathname === `/sites/${site.code}`;
+                      const dotColor =
+                        site.connectionStatus === "CONNECTION TO CENTRAL OFF"
+                          ? "bg-[#64748B]"
+                          : site.eqState === "alarm"
+                            ? "bg-[#EF4444]"
+                            : site.eqState === "warning"
+                              ? "bg-[#F97316]"
+                              : "bg-[#22C55E]";
+                      return (
+                        <Link
+                          key={site.code}
+                          href={`/sites/${site.code}`}
+                          onClick={() => setNavOpen(false)}
+                          className={`flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs transition-colors ${
+                            active
+                              ? "border border-[#00D4FF]/50 bg-[#0080FF]/30 text-[#00FFFF]"
+                              : "text-[#E2E8F0] hover:bg-[#0D4A80]/45"
+                          }`}
+                        >
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className={`h-2 w-2 shrink-0 rounded-full ${dotColor}`} />
+                            <span className="font-mono font-bold text-[#00FFFF]">{site.icao}</span>
+                            <span className="truncate">{site.name}</span>
+                          </div>
+                          <span className="ml-2 shrink-0 font-mono text-[11px] text-[#94A3B8] tabular-nums">
+                            {site.adjAvg}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </div>

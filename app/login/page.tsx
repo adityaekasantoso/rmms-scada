@@ -30,30 +30,30 @@ export default function LoginPage() {
       <div className="h-2 w-full bg-[#005E78]" />
 
       <div className="flex flex-1 items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-[3px] border border-[#0D4A80] bg-[#041B44] p-6 shadow-xl">
+        <div className="vt-hud-panel w-full max-w-md p-7">
           <div className="mb-6 flex flex-col items-center text-center">
             <Image
               src="/dgca-logo.webp"
               alt="DGCA Indonesia"
-              width={48}
-              height={48}
-              className="mb-3 h-12 w-12 object-contain"
+              width={52}
+              height={52}
+              className="mb-3 h-13 w-13 object-contain"
             />
-            <h1 className="text-lg font-bold tracking-wide text-white">
-              DGCA RMMS
+            <h1 className="font-robotic text-xl font-bold tracking-wider text-white">
+              DGCA <span className="text-[#00FFFF]">RMMS</span>
             </h1>
-            <p className="mt-1 text-xs text-[#94A3B8]">
+            <p className="mt-1.5 text-xs text-[#CBD5E1]">
               Directorate General of Civil Aviation — CNS Telemetry Console
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#CBD5E1]">
+              <label className="mb-1.5 block text-xs font-semibold text-[#E2E8F0]">
                 Operator Username
               </label>
               <div className="relative">
-                <User className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+                <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#00D4FF]" />
                 <input
                   type="text"
                   value={username}
@@ -62,17 +62,17 @@ export default function LoginPage() {
                     setError("");
                   }}
                   placeholder="Enter username"
-                  className="h-9 w-full rounded-[3px] border border-[#0D4A80] bg-[#001237] pl-9 pr-3 text-sm text-white placeholder-[#64748B] focus:border-[#00D4FF] focus:outline-none"
+                  className="h-10 w-full rounded border border-[#00D4FF]/40 bg-[#020B1F]/80 pl-10 pr-3 text-sm text-white placeholder-[#64748B] focus:border-[#00FFFF] focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#CBD5E1]">
+              <label className="mb-1.5 block text-xs font-semibold text-[#E2E8F0]">
                 Password
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#00D4FF]" />
                 <input
                   type="password"
                   value={password}
@@ -81,28 +81,28 @@ export default function LoginPage() {
                     setError("");
                   }}
                   placeholder="Enter password"
-                  className="h-9 w-full rounded-[3px] border border-[#0D4A80] bg-[#001237] pl-9 pr-3 text-sm text-white placeholder-[#64748B] focus:border-[#00D4FF] focus:outline-none"
+                  className="h-10 w-full rounded border border-[#00D4FF]/40 bg-[#020B1F]/80 pl-10 pr-3 text-sm text-white placeholder-[#64748B] focus:border-[#00FFFF] focus:outline-none"
                 />
               </div>
             </div>
 
             {error && (
-              <div className="rounded-[3px] border border-[#EF4444]/60 bg-[#EF4444]/15 px-3 py-1.5 text-xs text-[#FCA5A5]">
+              <div className="rounded border border-[#EF4444]/60 bg-[#EF4444]/15 px-3 py-2 text-xs text-[#FCA5A5]">
                 {error}
               </div>
             )}
 
             <button
               type="submit"
-              className="h-9 w-full rounded-[3px] bg-[#005E78] text-sm font-semibold text-white hover:bg-[#0080FF]"
+              className="h-10 w-full rounded border border-[#00FFFF]/60 bg-[#0080FF]/40 text-sm font-bold tracking-wide text-white transition hover:bg-[#0080FF]/70"
             >
               Sign In
             </button>
           </form>
 
-          <div className="mt-5 border-t border-[#0D4A80] pt-3 text-center text-[11px] text-[#94A3B8]">
-            Demo account: <code className="text-[#00D4FF]">demo</code> /{" "}
-            <code className="text-[#00D4FF]">demo</code>
+          <div className="mt-5 border-t border-[#00D4FF]/20 pt-3 text-center text-xs text-[#CBD5E1]">
+            Demo account: <code className="font-mono font-bold text-[#00FFFF]">demo</code> /{" "}
+            <code className="font-mono font-bold text-[#00FFFF]">demo</code>
           </div>
         </div>
       </div>
