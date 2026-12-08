@@ -96,33 +96,28 @@ export default function AdminPage() {
           </div>
         }
       >
-        <div className="vt-scroll h-full overflow-auto">
-          <table className="w-full border-collapse text-left text-xs">
-            <thead className="sticky top-0 z-10 border-b border-[#0D4A80] bg-[#001237] text-[10px] uppercase tracking-wider text-[#00D4FF]">
-              <tr>
-                <th className="px-3 py-2">Timestamp</th>
-                <th className="px-3 py-2">Actor</th>
-                <th className="px-3 py-2">Action</th>
-                <th className="px-3 py-2">Target</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#0D4A80]/60">
-              {filteredLogs.map((log) => (
-                <tr key={log.id} className="hover:bg-[#0D4A80]/25">
-                  <td className="whitespace-nowrap px-3 py-1.5 font-mono text-[11px] text-[#94A3B8] tabular-nums">
-                    {log.ts}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-1.5 font-mono font-semibold text-[#00D4FF]">
-                    {log.actor}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-1.5 font-mono text-[11px] text-[#7EF9A3]">
+        <div className="vt-scroll h-full overflow-auto pr-1">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
+            {filteredLogs.map((log) => (
+              <div
+                key={log.id}
+                className="vt-glass-card flex flex-col justify-between gap-1.5 p-3 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] font-bold text-[#00FFFF]">
+                    OP::{log.actor}
+                  </span>
+                  <span className="rounded border border-[#22C55E]/50 bg-[#22C55E]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#7EF9A3]">
                     {log.action}
-                  </td>
-                  <td className="px-3 py-1.5 text-white">{log.target}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </span>
+                </div>
+                <div className="text-xs font-medium text-white">{log.target}</div>
+                <div className="border-t border-[#00D4FF]/15 pt-1 font-mono text-[10px] text-[#94A3B8] tabular-nums">
+                  {log.ts}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </VtScadaHudCard>
     </div>

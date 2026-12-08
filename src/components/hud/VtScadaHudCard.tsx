@@ -14,18 +14,18 @@ export function VtScadaHudCard({
   className?: string;
 }) {
   return (
-    <section className={`vt-hud-panel flex min-h-0 flex-col px-3 py-2 ${className}`}>
-      {/* 4 glowing cyan corner brackets */}
-      <span className="pointer-events-none absolute -top-px -left-px h-2.5 w-2.5 border-t-2 border-l-2 border-[#00FFFF]" />
-      <span className="pointer-events-none absolute -top-px -right-px h-2.5 w-2.5 border-t-2 border-r-2 border-[#00FFFF]" />
-      <span className="pointer-events-none absolute -bottom-px -left-px h-2.5 w-2.5 border-b-2 border-l-2 border-[#00FFFF]" />
-      <span className="pointer-events-none absolute -bottom-px -right-px h-2.5 w-2.5 border-b-2 border-r-2 border-[#00FFFF]" />
+    <section className={`vt-hud-panel vt-scanlines flex min-h-0 min-w-0 flex-col overflow-hidden px-3 py-2 ${className}`}>
+      {/* 4 glowing robotic corner brackets */}
+      <span className="pointer-events-none absolute top-0 left-0 h-3 w-3 border-t-2 border-l-2 border-[#00FFFF]" />
+      <span className="pointer-events-none absolute top-0 right-0 h-3 w-3 border-t-2 border-r-2 border-[#00FFFF]" />
+      <span className="pointer-events-none absolute bottom-0 left-0 h-3 w-3 border-b-2 border-l-2 border-[#00FFFF]" />
+      <span className="pointer-events-none absolute bottom-0 right-0 h-3 w-3 border-b-2 border-r-2 border-[#00FFFF]" />
 
-      {/* Header bar with azure square accent */}
-      <div className="mb-1.5 flex shrink-0 items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <span className="h-3 w-1.5 shrink-0 bg-[#0080FF]" />
-          <h2 className="truncate text-[12px] font-bold tracking-wide text-white">
+      {/* HUD Header Bar */}
+      <div className="mb-2 flex shrink-0 items-center justify-between gap-2 border-b border-[#00FFFF]/20 pb-1.5">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="h-2.5 w-1 shrink-0 bg-[#00FFFF]" />
+          <h2 className="font-robotic truncate text-[12px] font-bold tracking-wider uppercase text-white">
             {title}
           </h2>
         </div>

@@ -124,41 +124,35 @@ export default function DataMonitorPage() {
             title={grp.bab}
             rightSlot={<Cpu className="h-3.5 w-3.5 text-[#00D4FF]" />}
           >
-            <div className="vt-scroll max-h-72 overflow-y-auto">
-              <table className="w-full border-collapse text-left text-[11px]">
-                <thead className="sticky top-0 bg-[#001237] text-[10px] text-[#94A3B8] border-b border-[#0D4A80]">
-                  <tr>
-                    <th className="py-1 pr-2">Parameter</th>
-                    <th className="py-1 pr-2">Type</th>
-                    <th className="py-1 text-right">Value</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#0D4A80]/50">
-                  {grp.params.map((p, idx) => (
-                    <tr key={`${p.label}-${idx}`} className="hover:bg-[#0D4A80]/25">
-                      <td className="py-1.5 pr-2 text-[#E2E8F0]">
-                        {p.group ? (
-                          <span className="mr-1 text-[10px] text-[#00D4FF]">[{p.group}]</span>
-                        ) : null}
-                        {p.label}
-                      </td>
-                      <td className="py-1.5 pr-2 font-mono text-[10px] text-[#94A3B8]">
-                        {p.tipe}
-                      </td>
-                      <td className="py-1.5 text-right font-mono">
-                        <span
-                          className={`inline-block rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
-                            TONE_BADGE[p.tone] ?? TONE_BADGE.neutral
-                          }`}
-                        >
-                          {p.value}
-                          {p.unit ? ` ${p.unit}` : ""}
+            <div className="vt-scroll max-h-72 space-y-1.5 overflow-y-auto pr-1">
+              {grp.params.map((p, idx) => (
+                <div
+                  key={`${p.label}-${idx}`}
+                  className="vt-glass-card flex items-center justify-between gap-2 px-2.5 py-1.5 text-[11px]"
+                >
+                  <div className="min-w-0">
+                    <div className="truncate font-medium text-[#E2E8F0]">
+                      {p.group ? (
+                        <span className="mr-1 font-mono text-[9px] text-[#00D4FF]">
+                          [{p.group}]
                         </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      ) : null}
+                      {p.label}
+                    </div>
+                    <div className="font-mono text-[9px] uppercase tracking-wider text-[#94A3B8]">
+                      TYPE: {p.tipe}
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded border px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
+                      TONE_BADGE[p.tone] ?? TONE_BADGE.neutral
+                    }`}
+                  >
+                    {p.value}
+                    {p.unit ? ` ${p.unit}` : ""}
+                  </span>
+                </div>
+              ))}
             </div>
           </VtScadaHudCard>
         ))}

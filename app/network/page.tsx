@@ -2,7 +2,17 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { Network, Search, Wifi, WifiOff, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Cpu,
+  Network,
+  Router,
+  Search,
+  Signal,
+  Wifi,
+  WifiOff,
+  X,
+} from "lucide-react";
 import { SITES_DATA } from "@/src/data/rmmsData";
 import { VtScadaHudCard } from "@/src/components/hud/VtScadaHudCard";
 
@@ -50,47 +60,71 @@ export default function NetworkPage() {
 
   return (
     <div className="vt-circuit-bg flex h-full min-h-0 flex-1 flex-col gap-2.5 p-2.5">
-      {/* Top Network Summary Strip */}
-      <div className="grid shrink-0 grid-cols-1 gap-2.5 sm:grid-cols-4">
-        <VtScadaHudCard title="Total Router Tunnels">
-          <div className="flex items-center justify-between py-1">
-            <span className="font-mono text-2xl font-bold text-white tabular-nums">
+      {/* Top Glassmorphic Network Summary Strip */}
+      <div className="grid shrink-0 grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <div className="vt-glass-card flex items-center justify-between px-3.5 py-2.5">
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+              Total Router Tunnels
+            </div>
+            <div className="mt-0.5 font-mono text-2xl font-bold text-white tabular-nums">
               {summary.total}
-            </span>
-            <Network className="h-5 w-5 text-[#00D4FF]" />
+            </div>
           </div>
-        </VtScadaHudCard>
-        <VtScadaHudCard title="L2TP Links Connected">
-          <div className="flex items-center justify-between py-1">
-            <span className="font-mono text-2xl font-bold text-[#7EF9A3] tabular-nums">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#00D4FF]/40 bg-[#00D4FF]/10 text-[#00FFFF]">
+            <Network className="h-5 w-5" />
+          </div>
+        </div>
+
+        <div className="vt-glass-card flex items-center justify-between px-3.5 py-2.5">
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+              L2TP Links Connected
+            </div>
+            <div className="mt-0.5 font-mono text-2xl font-bold text-[#7EF9A3] tabular-nums">
               {summary.up}
-            </span>
-            <Wifi className="h-5 w-5 text-[#22C55E]" />
+            </div>
           </div>
-        </VtScadaHudCard>
-        <VtScadaHudCard title="Central Link Off / Silent">
-          <div className="flex items-center justify-between py-1">
-            <span className="font-mono text-2xl font-bold text-[#FCA5A5] tabular-nums">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#22C55E]/40 bg-[#22C55E]/15 text-[#7EF9A3]">
+            <Wifi className="h-5 w-5" />
+          </div>
+        </div>
+
+        <div className="vt-glass-card flex items-center justify-between px-3.5 py-2.5">
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+              Central Link Off / Silent
+            </div>
+            <div className="mt-0.5 font-mono text-2xl font-bold text-[#FCA5A5] tabular-nums">
               {summary.down}
-            </span>
-            <WifiOff className="h-5 w-5 text-[#EF4444]" />
+            </div>
           </div>
-        </VtScadaHudCard>
-        <VtScadaHudCard title="Network Link Readiness">
-          <div className="flex items-center justify-between py-1">
-            <span className="font-mono text-2xl font-bold text-[#00FFFF] tabular-nums">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/15 text-[#FCA5A5]">
+            <WifiOff className="h-5 w-5" />
+          </div>
+        </div>
+
+        <div className="vt-glass-card flex flex-col justify-center px-3.5 py-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+              Network Readiness
+            </span>
+            <span className="font-mono text-lg font-bold text-[#00FFFF] tabular-nums">
               {summary.pct}%
             </span>
-            <span className="font-mono text-[10px] text-[#94A3B8]">
-              Live Traffic: N/A
-            </span>
           </div>
-        </VtScadaHudCard>
+          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#020B1F]/80">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#0080FF] via-[#00D4FF] to-[#7EF9A3]"
+              style={{ width: `${summary.pct}%` }}
+            />
+          </div>
+        </div>
       </div>
 
-      {/* Tunnel Health Table */}
+      {/* Tunnel Node Topology Grid */}
       <VtScadaHudCard
-        title="Site Router & L2TP Tunnel Telemetry"
+        title={`Site Router & L2TP Tunnel Topology (${tunnels.length} Nodes)`}
         className="min-h-0 flex-1"
         rightSlot={
           <div className="flex flex-wrap items-center gap-1.5">
@@ -101,7 +135,7 @@ export default function NetworkPage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Filter router / ICAO..."
-                className="h-6 w-44 rounded-sm border border-[#0D4A80] bg-[#001237] pl-6 pr-5 text-[11px] text-white placeholder-[#64748B] focus:border-[#00FFFF] focus:outline-none"
+                className="h-6 w-44 rounded border border-[#00D4FF]/30 bg-[#020B1F]/70 pl-6 pr-5 text-[11px] text-white placeholder-[#64748B] backdrop-blur-md focus:border-[#00FFFF] focus:outline-none"
               />
               {query && (
                 <button
@@ -119,10 +153,10 @@ export default function NetworkPage() {
                 key={f}
                 type="button"
                 onClick={() => setLinkFilter(f)}
-                className={`h-6 rounded-sm border px-2 font-mono text-[10px] font-bold ${
+                className={`h-6 rounded border px-2 font-mono text-[10px] font-bold transition ${
                   linkFilter === f
-                    ? "border-[#00FFFF] bg-[#005E78] text-white"
-                    : "border-[#0D4A80] bg-[#001237] text-[#94A3B8] hover:text-white"
+                    ? "border-[#00FFFF] bg-[#0080FF]/35 text-white shadow-[0_0_10px_rgba(0,212,255,0.3)]"
+                    : "border-[#0D4A80]/70 bg-[#020B1F]/60 text-[#94A3B8] hover:border-[#00D4FF]/60 hover:text-white"
                 }`}
               >
                 {f}
@@ -131,65 +165,107 @@ export default function NetworkPage() {
           </div>
         }
       >
-        <div className="vt-scroll h-full overflow-auto">
-          <table className="w-full border-collapse text-left text-xs">
-            <thead className="sticky top-0 z-10 border-b border-[#0D4A80] bg-[#001237] text-[10px] uppercase tracking-wider text-[#00D4FF]">
-              <tr>
-                <th className="px-3 py-2">ICAO</th>
-                <th className="px-3 py-2">Site</th>
-                <th className="px-3 py-2">FIR</th>
-                <th className="px-3 py-2">Router Host</th>
-                <th className="px-3 py-2">Tunnel Interface</th>
-                <th className="px-3 py-2">Link State</th>
-                <th className="px-3 py-2">TX / RX Traffic</th>
-                <th className="px-3 py-2">Poll / Issue</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#0D4A80]/60">
-              {tunnels.map(({ site, fir, isUp, tunnelName, routerName }) => (
-                <tr key={site.code} className="hover:bg-[#0D4A80]/30">
-                  <td className="whitespace-nowrap px-3 py-1.5 font-mono font-bold">
-                    <Link
-                      href={`/sites/${site.code}`}
-                      className="text-[#00FFFF] hover:underline"
-                    >
-                      {site.icao}
-                    </Link>
-                  </td>
-                  <td className="px-3 py-1.5 text-white">{site.name}</td>
-                  <td className="whitespace-nowrap px-3 py-1.5 font-mono text-[11px] text-[#00D4FF]">
-                    {fir}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-1.5 font-mono text-[11px] text-[#CBD5E1]">
-                    {routerName}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-1.5 font-mono text-[11px] text-[#94A3B8]">
-                    {tunnelName}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-1.5">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+        <div className="vt-scroll h-full overflow-auto pr-1">
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+            {tunnels.map(({ site, fir, isUp, tunnelName, routerName }) => (
+              <div
+                key={site.code}
+                className="vt-glass-card flex flex-col justify-between p-3"
+              >
+                {/* Header */}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border ${
                         isUp
-                          ? "border-[#22C55E] bg-[#22C55E]/15 text-[#7EF9A3]"
-                          : "border-[#EF4444] bg-[#EF4444]/20 text-[#FCA5A5]"
+                          ? "border-[#22C55E]/50 bg-[#22C55E]/10 text-[#7EF9A3]"
+                          : "border-[#EF4444]/60 bg-[#EF4444]/15 text-[#FCA5A5]"
                       }`}
                     >
-                      {!isUp && (
-                        <span className="vt-alarm-blink h-1.5 w-1.5 rounded-full bg-[#EF4444]" />
-                      )}
-                      {isUp ? "UP" : "DOWN"}
+                      <Router className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <Link
+                          href={`/sites/${site.code}`}
+                          className="font-mono text-xs font-bold text-[#00FFFF] hover:underline"
+                        >
+                          {site.icao}
+                        </Link>
+                        <span className="rounded border border-[#00D4FF]/30 bg-[#00D4FF]/10 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#00D4FF]">
+                          {fir}
+                        </span>
+                      </div>
+                      <div className="truncate text-xs font-semibold text-white">
+                        {site.name}
+                      </div>
+                    </div>
+                  </div>
+
+                  <span
+                    className={`inline-flex shrink-0 items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                      isUp
+                        ? "border-[#22C55E]/70 bg-[#22C55E]/15 text-[#7EF9A3]"
+                        : "border-[#EF4444]/80 bg-[#EF4444]/20 text-[#FCA5A5]"
+                    }`}
+                  >
+                    {!isUp && (
+                      <span className="vt-alarm-blink h-1.5 w-1.5 rounded-full bg-[#EF4444]" />
+                    )}
+                    {isUp ? "TUNNEL UP" : "LINK DOWN"}
+                  </span>
+                </div>
+
+                {/* Visual Hub-to-Router Tunnel Beam */}
+                <div className="my-2.5 rounded border border-[#00D4FF]/20 bg-[#020B1F]/65 px-2.5 py-2">
+                  <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+                    <span className="inline-flex items-center gap-1 text-[#94A3B8]">
+                      <Cpu className="h-3 w-3 text-[#00D4FF]" />
+                      CENTRAL
                     </span>
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-1.5 font-mono text-[11px] text-[#64748B]">
-                    N/A
-                  </td>
-                  <td className="px-3 py-1.5 text-[11px] text-[#CBD5E1]">
-                    {site.issue || (isUp ? "Tunnel nominal" : "Connection to central off")}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    <div className="relative flex-1 flex items-center">
+                      <div
+                        className={`h-[2px] w-full ${
+                          isUp
+                            ? "bg-gradient-to-r from-[#00D4FF] via-[#7EF9A3] to-[#00D4FF]"
+                            : "border-t border-dashed border-[#EF4444]/70 bg-transparent"
+                        }`}
+                      />
+                      <span
+                        className={`absolute left-1/2 -translate-x-1/2 h-2 w-2 rounded-full ${
+                          isUp
+                            ? "bg-[#7EF9A3] shadow-[0_0_8px_#7EF9A3]"
+                            : "vt-alarm-blink bg-[#EF4444]"
+                        }`}
+                      />
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-white">
+                      {routerName}
+                      <Signal
+                        className={`h-3 w-3 ${isUp ? "text-[#7EF9A3]" : "text-[#EF4444]"}`}
+                      />
+                    </span>
+                  </div>
+                  <div className="mt-1.5 truncate font-mono text-[10px] text-[#00D4FF]/85">
+                    IF: {tunnelName}
+                  </div>
+                </div>
+
+                {/* Diagnostic Footer */}
+                <div className="flex items-center justify-between gap-2 text-[10px]">
+                  <span className="truncate text-[#CBD5E1]">
+                    {site.issue || (isUp ? "L2TP tunnel nominal" : "Connection to central off")}
+                  </span>
+                  <Link
+                    href={`/sites/${site.code}`}
+                    className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[#00FFFF] hover:underline"
+                  >
+                    NODE <ArrowUpRight className="h-3 w-3" />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </VtScadaHudCard>
     </div>

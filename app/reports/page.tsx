@@ -213,64 +213,98 @@ export default function ReportsPage() {
           </div>
         }
       >
-        <div className="vt-scroll h-full overflow-auto">
-          <table className="w-full border-collapse text-left text-xs">
-            <thead className="sticky top-0 z-10 border-b border-[#0D4A80] bg-[#001237] text-[10px] uppercase tracking-wider text-[#00D4FF]">
-              <tr>
-                <th className="px-3 py-2">ICAO</th>
-                <th className="px-3 py-2">Site</th>
-                <th className="px-3 py-2">Unit</th>
-                <th className="px-3 py-2">MOS Std</th>
-                <th className="px-3 py-2">Cond</th>
-                <th className="px-3 py-2">Availability</th>
-                <th className="px-3 py-2">MTBF</th>
-                <th className="px-3 py-2">MTTR</th>
-                <th className="px-3 py-2">Compliance</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#0D4A80]/60">
-              {filteredRows.map(({ site, eq, evalResult, cond }, idx) => (
-                <tr key={`${site.code}-${eq.name}-${idx}`} className="hover:bg-[#0D4A80]/30">
-                  <td className="whitespace-nowrap px-3 py-1.5 font-mono font-bold">
-                    <Link
-                      href={`/sites/${site.code}`}
-                      className="text-[#00FFFF] hover:underline"
-                    >
-                      {site.icao}
-                    </Link>
-                  </td>
-                  <td className="px-3 py-1.5 text-[#CBD5E1]">{site.name}</td>
-                  <td className="whitespace-nowrap px-3 py-1.5 font-mono font-semibold text-white">
-                    {eq.name}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-1.5 font-mono text-[10px] text-[#94A3B8]">
-                    {evalResult.standard.key} ({evalResult.standard.minAvailabilityLabel})
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-1.5 font-mono font-bold text-[#FFE875]">
-                    {cond.code}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-1.5 font-mono text-white tabular-nums">
-                    {evalResult.availabilityLabel}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-1.5 font-mono text-[#CBD5E1] tabular-nums">
-                    {evalResult.mtbfLabel}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-1.5 font-mono text-[#CBD5E1] tabular-nums">
-                    {evalResult.mttrLabel}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-1.5">
+        <div className="vt-scroll h-full overflow-auto pr-1">
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+            {filteredRows.map(({ site, fir, eq, evalResult, cond }, idx) => {
+              const availNum = Math.min(
+                100,
+                Math.max(0, parseFloat(evalResult.availabilityLabel.replace("%", "")) || 0),
+              );
+              return (
+                <div
+                  key={`${site.code}-${eq.name}-${idx}`}
+                  className="vt-glass-card flex flex-col justify-between p-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <Link
+                          href={`/sites/${site.code}`}
+                          className="font-mono text-xs font-bold text-[#00FFFF] hover:underline"
+                        >
+                          {site.icao}
+                        </Link>
+                        <span className="rounded border border-[#00D4FF]/30 bg-[#00D4FF]/10 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#00D4FF]">
+                          {fir}
+                        </span>
+                        <span className="rounded border border-[#FFE875]/35 bg-[#FFE875]/10 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#FFE875]">
+                          {cond.code}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 truncate text-xs font-semibold text-white">
+                        {eq.name}
+                      </div>
+                      <div className="truncate text-[10px] text-[#94A3B8]">
+                        {site.name}
+                      </div>
+                    </div>
+
                     <span
-                      className={`inline-block rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                      className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[9px] font-bold ${
                         STATUS_STYLE[evalResult.complianceStatus] ?? STATUS_STYLE.Offline
                       }`}
                     >
                       {evalResult.complianceStatus}
                     </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </div>
+
+                  {/* Metrics Grid */}
+                  <div className="my-2.5 grid grid-cols-3 gap-1.5">
+                    <div className="rounded border border-[#00D4FF]/20 bg-[#020B1F]/60 px-2 py-1">
+                      <div className="text-[9px] text-[#94A3B8]">STD MIN</div>
+                      <div className="font-mono text-[11px] font-bold text-[#00D4FF]">
+                        {evalResult.standard.minAvailabilityLabel}
+                      </div>
+                    </div>
+                    <div className="rounded border border-[#00D4FF]/20 bg-[#020B1F]/60 px-2 py-1">
+                      <div className="text-[9px] text-[#94A3B8]">MTBF</div>
+                      <div className="font-mono text-[11px] font-bold text-white tabular-nums">
+                        {evalResult.mtbfLabel}
+                      </div>
+                    </div>
+                    <div className="rounded border border-[#00D4FF]/20 bg-[#020B1F]/60 px-2 py-1">
+                      <div className="text-[9px] text-[#94A3B8]">MTTR</div>
+                      <div className="font-mono text-[11px] font-bold text-white tabular-nums">
+                        {evalResult.mttrLabel}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Availability Bar */}
+                  <div>
+                    <div className="mb-1 flex items-center justify-between font-mono text-[10px]">
+                      <span className="text-[#94A3B8]">{evalResult.standard.key}</span>
+                      <span className="font-bold text-[#00FFFF] tabular-nums">
+                        {evalResult.availabilityLabel}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#020B1F]/80">
+                      <div
+                        className={`h-full rounded-full ${
+                          evalResult.complianceStatus === "Compliant"
+                            ? "bg-gradient-to-r from-[#00D4FF] to-[#7EF9A3]"
+                            : evalResult.complianceStatus === "Below Standard"
+                              ? "bg-gradient-to-r from-[#F97316] to-[#FFE875]"
+                              : "bg-gradient-to-r from-[#EF4444] to-[#F97316]"
+                        }`}
+                        style={{ width: `${availNum}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </VtScadaHudCard>
     </div>

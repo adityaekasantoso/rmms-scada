@@ -145,53 +145,85 @@ export default function SiteDetailPage({
             </div>
           }
         >
-          <div className="vt-scroll h-full overflow-auto">
-            <table className="w-full border-collapse text-left text-xs">
-              <thead className="sticky top-0 bg-[#001237] text-[10px] uppercase tracking-wider text-[#00D4FF] border-b border-[#0D4A80]">
-                <tr>
-                  <th className="px-3 py-2">Unit</th>
-                  <th className="px-3 py-2">Cat</th>
-                  <th className="px-3 py-2">Status</th>
-                  <th className="px-3 py-2">Availability</th>
-                  <th className="px-3 py-2">Operational Note</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#0D4A80]/60">
-                {filteredEquipment.map((eq) => {
-                  const isSel = activeSelection?.name === eq.name;
-                  return (
-                    <tr
-                      key={eq.name}
-                      onClick={() => setSelectedEq(eq)}
-                      className={`cursor-pointer transition-colors ${
-                        isSel ? "bg-[#005E78]/45" : "hover:bg-[#0D4A80]/30"
-                      }`}
-                    >
-                      <td className="px-3 py-2 font-mono font-bold text-white">{eq.name}</td>
-                      <td className="px-3 py-2 font-mono text-[11px] text-[#00D4FF]">
-                        {eq.category}
-                      </td>
-                      <td className="px-3 py-2">
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-bold ${
-                            STATUS_BADGE[eq.effectiveStatus] ?? STATUS_BADGE.OFF
-                          }`}
-                        >
-                          {eq.effectiveStatus === "ALARM" && (
-                            <span className="vt-alarm-blink h-1.5 w-1.5 rounded-full bg-[#EF4444]" />
-                          )}
-                          {eq.effectiveStatus}
+          <div className="vt-scroll h-full overflow-auto pr-1">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+              {filteredEquipment.map((eq) => {
+                const isSel = activeSelection?.name === eq.name;
+                const availNum = Math.min(
+                  100,
+                  Math.max(0, parseFloat(eq.avail.replace("%", "")) || 0),
+                );
+                return (
+                  <button
+                    key={eq.name}
+                    type="button"
+                    onClick={() => setSelectedEq(eq)}
+                    className={`vt-glass-card flex flex-col justify-between p-3 text-left transition ${
+                      isSel
+                        ? "!border-[#00FFFF] bg-[#005E78]/40 shadow-[0_0_16px_rgba(0,255,255,0.2)]"
+                        : ""
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`h-2 w-2 rounded-full ${
+                              eq.effectiveStatus === "NORMAL"
+                                ? "bg-[#7EF9A3] shadow-[0_0_6px_#7EF9A3]"
+                                : eq.effectiveStatus === "ALARM"
+                                  ? "vt-alarm-blink bg-[#EF4444]"
+                                  : eq.effectiveStatus === "WARNING"
+                                    ? "bg-[#F97316]"
+                                    : "bg-[#64748B]"
+                            }`}
+                          />
+                          <span className="truncate font-mono text-xs font-bold text-white">
+                            {eq.name}
+                          </span>
+                        </div>
+                        <span className="mt-1 inline-block rounded border border-[#00D4FF]/30 bg-[#00D4FF]/10 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#00D4FF]">
+                          {eq.category}
                         </span>
-                      </td>
-                      <td className="px-3 py-2 font-mono text-white tabular-nums">
-                        {eq.avail}
-                      </td>
-                      <td className="px-3 py-2 text-[11px] text-[#CBD5E1]">{eq.info}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                      </div>
+
+                      <span
+                        className={`inline-flex shrink-0 items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[9px] font-bold ${
+                          STATUS_BADGE[eq.effectiveStatus] ?? STATUS_BADGE.OFF
+                        }`}
+                      >
+                        {eq.effectiveStatus}
+                      </span>
+                    </div>
+
+                    <div className="my-2.5 text-[11px] text-[#CBD5E1] line-clamp-2">
+                      {eq.info || "Nominal telemetry"}
+                    </div>
+
+                    <div>
+                      <div className="mb-1 flex items-center justify-between font-mono text-[10px]">
+                        <span className="text-[#94A3B8]">AVAILABILITY</span>
+                        <span className="font-bold text-[#00FFFF] tabular-nums">
+                          {eq.avail}
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#020B1F]/80">
+                        <div
+                          className={`h-full rounded-full ${
+                            availNum >= 95
+                              ? "bg-gradient-to-r from-[#00D4FF] to-[#7EF9A3]"
+                              : availNum >= 80
+                                ? "bg-gradient-to-r from-[#F97316] to-[#FFE875]"
+                                : "bg-gradient-to-r from-[#EF4444] to-[#F97316]"
+                          }`}
+                          style={{ width: `${availNum}%` }}
+                        />
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </VtScadaHudCard>
 

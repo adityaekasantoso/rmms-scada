@@ -6,7 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   Bell,
-  BellOff,
+  Clock,
   HelpCircle,
   LayoutGrid,
   Menu,
@@ -14,6 +14,8 @@ import {
   Search,
   Shield,
   UserRound,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import { ALARM_RECORDS, SITES_DATA } from "@/src/data/rmmsData";
@@ -104,101 +106,120 @@ export function VtScadaShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#001237] text-white select-none">
-      {/* 1. VTScada Top Window Title / Status Bar (36px, #4C4C4C) */}
-      <header className="relative z-40 flex h-9 shrink-0 items-center justify-between border-b border-[#262626] bg-[#4C4C4C] px-3 text-xs">
-        {/* Left: VTScada-inspired DGCA RMMS Brand */}
-        <Link href="/" className="flex items-center gap-2 hover:opacity-90">
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#020b1f] text-white select-none">
+      {/* 1. Glassmorphic Top Command Header */}
+      <header className="relative z-40 flex h-11 shrink-0 items-center justify-between border-b border-[#00FFFF]/25 bg-[#030e26]/85 px-4 text-xs backdrop-blur-md">
+        {/* Left: DGCA RMMS Brand */}
+        <Link href="/" className="flex items-center gap-2.5 hover:opacity-90">
           <Image
             src="/dgca-logo.webp"
             alt="DGCA Indonesia"
-            width={20}
-            height={20}
-            className="h-5 w-5 object-contain"
+            width={22}
+            height={22}
+            className="h-5.5 w-5.5 object-contain"
           />
-          <span className="text-[14px] font-bold tracking-wide text-white">
-            DGCA <span className="font-semibold text-[#E4E4E7]">RMMS</span>
+          <span className="font-robotic text-[15px] font-bold tracking-wider text-white">
+            DGCA <span className="text-[#00FFFF]">RMMS</span>
           </span>
         </Link>
 
         {/* Center: Active Page Title */}
-        <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 text-[14px] font-medium tracking-wide text-[#F4F4F5]">
+        <div className="font-robotic pointer-events-none hidden lg:block absolute left-1/2 -translate-x-1/2 text-[13px] font-bold tracking-wider text-[#E0F7FF]">
           {pageTitle}
         </div>
 
-        {/* Right: Quick Controls + Blinking Alarm Bell + Clock/User */}
-        <div className="flex items-center gap-2.5">
+        {/* Right: Sites, Audio Mute, Alarm Pill, Clock, Operator Profile */}
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setNavOpen((prev) => !prev)}
             title="Site & Page Directory"
-            className="flex h-6 items-center gap-1 rounded border border-[#666666] bg-[#3E3E3E] px-2 text-[11px] text-[#E4E4E7] hover:border-[#00D4FF] hover:text-white"
+            className="flex h-7 items-center gap-1.5 rounded border border-[#00D4FF]/35 bg-[#041b44]/75 px-2.5 text-[11px] font-semibold text-[#E4E4E7] transition hover:border-[#00FFFF] hover:text-white"
           >
-            <LayoutGrid className="h-3.5 w-3.5 text-[#00D4FF]" />
+            <LayoutGrid className="h-3.5 w-3.5 text-[#00FFFF]" />
             <span className="hidden sm:inline">Sites (38)</span>
           </button>
 
+          {/* Audio Mute Toggle */}
           <button
             type="button"
             onClick={toggleMute}
             title={isMuted ? "Unmute Alarm Audio" : "Mute Alarm Audio"}
-            className="flex h-6 w-6 items-center justify-center rounded border border-transparent text-[#D4D4D8] hover:border-[#666666] hover:bg-[#3E3E3E] hover:text-white"
+            className={`flex h-7 w-7 items-center justify-center rounded border transition ${
+              isMuted
+                ? "border-[#F97316]/50 bg-[#F97316]/15 text-[#FDBA74] hover:border-[#F97316]"
+                : "border-[#00D4FF]/30 bg-[#041b44]/70 text-[#7EF9A3] hover:border-[#00FFFF]"
+            }`}
           >
-            {isMuted ? <BellOff className="h-3.5 w-3.5 text-[#A1A1AA]" /> : null}
+            {isMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
           </button>
 
-          {/* VTScada Flashing Red Alarm Bell */}
+          {/* Alarm Status Pill */}
           <Link
             href="/alarms"
             title={`${unackedCount} Unacknowledged Alarms`}
-            className="relative flex h-6 items-center gap-1 rounded px-1.5 hover:bg-[#3E3E3E]"
+            className={`flex h-7 items-center gap-1.5 rounded border px-2.5 text-[11px] font-semibold transition ${
+              unackedCount > 0
+                ? "border-[#EF4444]/65 bg-[#EF4444]/15 text-[#FCA5A5] hover:border-[#EF4444] hover:bg-[#EF4444]/25"
+                : "border-[#22C55E]/40 bg-[#22C55E]/10 text-[#7EF9A3] hover:border-[#22C55E]"
+            }`}
           >
             <Bell
-              className={`h-4 w-4 ${
-                unackedCount > 0
-                  ? "vt-alarm-blink text-[#FF3B30] fill-[#FF3B30]"
-                  : "text-[#22C55E]"
+              className={`h-3.5 w-3.5 ${
+                unackedCount > 0 ? "vt-alarm-blink text-[#EF4444] fill-[#EF4444]" : "text-[#22C55E]"
               }`}
             />
+            <span className="hidden md:inline">Alarms</span>
             {unackedCount > 0 && (
-              <span className="rounded bg-[#DC2626] px-1 py-0.2 font-mono text-[10px] font-bold leading-none text-white tabular-nums">
+              <span className="rounded bg-[#DC2626] px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-white tabular-nums">
                 {unackedCount}
               </span>
             )}
           </Link>
 
-          <div className="flex flex-col items-end border-l border-[#666666] pl-2.5 leading-tight">
-            <span className="font-mono text-[10px] text-[#E4E4E7] tabular-nums">{clockText}</span>
-            <Link
-              href="/profile"
-              title="Operator Profile"
-              className="w-full rounded-sm bg-[#3A3A3A] px-1.5 text-center text-[10px] text-[#D4D4D8] hover:bg-[#005E78] hover:text-white"
-            >
-              {currentUser}
-            </Link>
+          {/* Live Clock */}
+          <div className="hidden h-7 items-center gap-1.5 rounded border border-[#00D4FF]/25 bg-[#020B1F]/70 px-2.5 font-mono text-[11px] text-[#00FFFF] tabular-nums sm:flex">
+            <Clock className="h-3 w-3 text-[#00D4FF]" />
+            <span>{clockText}</span>
           </div>
+
+          {/* Operator Profile Pill */}
+          <Link
+            href="/profile"
+            title="Operator Profile"
+            className="flex h-7 items-center gap-1.5 rounded border border-[#00D4FF]/40 bg-[#041b44]/85 px-2.5 text-[11px] font-semibold text-white transition hover:border-[#00FFFF] hover:bg-[#005E78]/80"
+          >
+            <span className="flex h-4.5 w-4.5 items-center justify-center rounded-full border border-[#00FFFF]/60 bg-[#00D4FF]/15 text-[#00FFFF]">
+              <UserRound className="h-3 w-3" />
+            </span>
+            <span className="max-w-[90px] truncate font-mono text-[11px]">{currentUser}</span>
+          </Link>
         </div>
       </header>
 
-      {/* 2. VTScada Dark-Tech HUD Sub-Header Banner (shown on Overview & Site Detail) */}
+      {/* 2. Robotic Cybernetic HUD Sub-Header Banner */}
       {!isAlarmPage && (
-        <div className="relative z-30 flex h-10 shrink-0 items-center justify-center overflow-hidden border-b border-[#0D4A80] bg-[#001237]">
-          {/* Left & Right HUD angled tech slashes */}
+        <div className="relative z-30 flex h-10 shrink-0 items-center justify-center overflow-hidden border-b border-[#00FFFF]/25 bg-[#020b1f]/90 backdrop-blur-sm">
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div className="h-full w-full max-w-[1100px] bg-gradient-to-r from-transparent via-[#005E78]/85 to-transparent" />
+            <div className="h-full w-full max-w-[1200px] bg-gradient-to-r from-transparent via-[#005E78]/65 to-transparent" />
           </div>
           <div className="relative flex items-center gap-4 px-6">
             <div className="hidden items-center gap-1 md:flex">
               {[0, 1, 2, 3, 4].map((i) => (
                 <span
                   key={i}
-                  className="h-3 w-1.5 -skew-x-25 bg-[#00D4FF]"
-                  style={{ opacity: 0.35 + i * 0.15 }}
+                  className="h-3 w-1.5 -skew-x-25 bg-[#00FFFF]"
+                  style={{ opacity: 0.3 + i * 0.17 }}
                 />
               ))}
             </div>
-            <div className="border-x-2 border-[#00D4FF] bg-[#004A63]/80 px-6 py-1 shadow-[0_0_16px_rgba(0,212,255,0.28)]">
-              <h1 className="text-center text-sm font-bold tracking-wider text-white uppercase sm:text-base">
+            <div
+              className="border-x-2 border-[#00FFFF] bg-[#003b52]/75 px-7 py-1 shadow-[0_0_20px_rgba(0,255,255,0.28)]"
+              style={{
+                clipPath: "polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%)",
+              }}
+            >
+              <h1 className="font-robotic text-center text-sm font-bold tracking-[0.16em] text-white uppercase sm:text-base">
                 DGCA Remote Maintenance &amp; Monitoring System
               </h1>
             </div>
@@ -206,8 +227,8 @@ export function VtScadaShell({ children }: { children: React.ReactNode }) {
               {[4, 3, 2, 1, 0].map((i) => (
                 <span
                   key={i}
-                  className="h-3 w-1.5 skew-x-25 bg-[#00D4FF]"
-                  style={{ opacity: 0.35 + i * 0.15 }}
+                  className="h-3 w-1.5 skew-x-25 bg-[#00FFFF]"
+                  style={{ opacity: 0.3 + i * 0.17 }}
                 />
               ))}
             </div>
@@ -463,11 +484,6 @@ export function VtScadaShell({ children }: { children: React.ReactNode }) {
           >
             <span>Site: {recentSiteCode}</span>
           </Link>
-        </div>
-
-        <div className="hidden items-center gap-3 pr-2 text-[10px] text-[#D4D4D8] sm:flex">
-          <span>FIR: WIIF / WAAF</span>
-          <span className="font-mono text-[#7EF9A3]">38 SITES</span>
         </div>
       </footer>
     </div>

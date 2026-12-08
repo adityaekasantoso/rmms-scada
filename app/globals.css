@@ -21,6 +21,11 @@
   --color-vt-disabled: #a855f7;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-robotic: var(--font-chakra), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-robotic {
+  font-family: var(--font-robotic);
 }
 
 html,
@@ -32,20 +37,121 @@ body {
   overscroll-behavior: none;
 }
 
-/* Deep navy operational canvas with subtle center vignette (no stock grid) */
+/* Deep cyber-tech operational canvas with subtle circuit grid & ambient glow */
 .vt-circuit-bg {
-  background-color: #001237;
-  background-image: radial-gradient(
-    circle at 50% 45%,
-    rgba(0, 94, 120, 0.22) 0%,
-    rgba(0, 18, 55, 0) 70%
-  );
+  background-color: #020b1f;
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(0, 212, 255, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 82% 78%, rgba(0, 128, 255, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 50% 45%, rgba(0, 94, 120, 0.22) 0%, rgba(0, 18, 55, 0) 70%),
+    linear-gradient(rgba(0, 212, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 212, 255, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
 }
 
 .vt-hud-panel {
   position: relative;
-  background: #041b44;
-  border: 1px solid #0d4a80;
+  background: linear-gradient(135deg, rgba(6, 26, 68, 0.65) 0%, rgba(2, 12, 34, 0.84) 100%);
+  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  border: 1px solid rgba(0, 255, 255, 0.28);
+  clip-path: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(0, 255, 255, 0.16),
+    inset 0 0 24px rgba(0, 128, 255, 0.08),
+    0 10px 30px rgba(0, 6, 24, 0.6);
+}
+
+.vt-glass-card {
+  position: relative;
+  background: linear-gradient(145deg, rgba(8, 34, 84, 0.48) 0%, rgba(2, 13, 38, 0.74) 100%);
+  backdrop-filter: blur(12px) saturate(155%);
+  -webkit-backdrop-filter: blur(12px) saturate(155%);
+  border: 1px solid rgba(0, 212, 255, 0.26);
+  clip-path: polygon(
+    8px 0,
+    100% 0,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    0 100%,
+    0 8px
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(0, 255, 255, 0.12),
+    0 6px 20px rgba(0, 8, 28, 0.5);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vt-glass-card:hover {
+  border-color: rgba(0, 255, 255, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(0, 255, 255, 0.22),
+    0 0 20px rgba(0, 212, 255, 0.18);
+}
+
+.vt-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(0, 255, 255, 0.025) 0px,
+    rgba(0, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+@keyframes vt-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vt-spin-slow {
+  animation: vt-spin-slow 8s linear infinite;
+}
+
+@keyframes vt-eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.vt-eq-bar {
+  transform-origin: bottom;
+  animation: vt-eq-bar 1.2s ease-in-out infinite;
+}
+
+.vt-tech-grid-sm {
+  background-image:
+    radial-gradient(rgba(0, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+@keyframes vt-scan-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 6px rgba(0, 255, 255, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 14px rgba(0, 255, 255, 0.9);
+  }
+}
+
+.vt-glow-dot {
+  animation: vt-scan-pulse 2.2s ease-in-out infinite;
 }
 
 .vt-alarm-blink {

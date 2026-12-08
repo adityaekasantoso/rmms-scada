@@ -80,6 +80,7 @@ export default function OverviewPage() {
           label: s.name,
           score: num,
           display: s.adjAvg,
+          unitCount: s.equipment.length,
         };
       });
 
@@ -124,11 +125,13 @@ export default function OverviewPage() {
   }, [ackedIds]);
 
   return (
-    <div className="vt-circuit-bg flex h-full min-h-0 flex-1 flex-col gap-2.5 p-2.5 lg:flex-row">
+    <div className="vt-circuit-bg flex h-full min-h-0 w-full max-w-full flex-1 flex-col gap-2.5 overflow-hidden p-3 lg:flex-row">
       {/* Collapsible Left Sidebar */}
       <div
-        className={`relative flex min-h-0 shrink-0 flex-col transition-all duration-200 ${
-          leftOpen ? "lg:w-[25%] lg:min-w-[270px]" : "h-0 w-0 overflow-visible lg:h-auto"
+        className={`relative flex min-h-0 min-w-0 shrink-0 flex-col transition-all duration-200 ${
+          leftOpen
+            ? "lg:w-[23%] lg:min-w-[245px] lg:max-w-[320px]"
+            : "h-0 w-0 overflow-visible lg:h-auto"
         }`}
       >
         <button
@@ -170,15 +173,17 @@ export default function OverviewPage() {
         </div>
       </div>
 
-      {/* Center Column: Full-height VTScada MapSite (expands automatically) */}
+      {/* Center Column: Full-height VTScada MapSite */}
       <div className="min-h-[320px] min-w-0 flex-1 lg:min-h-0">
         <VtScadaMapSite sites={SITES_DATA} />
       </div>
 
       {/* Collapsible Right Sidebar */}
       <div
-        className={`relative flex min-h-0 shrink-0 flex-col transition-all duration-200 ${
-          rightOpen ? "lg:w-[25%] lg:min-w-[270px]" : "h-0 w-0 overflow-visible lg:h-auto"
+        className={`relative flex min-h-0 min-w-0 shrink-0 flex-col transition-all duration-200 ${
+          rightOpen
+            ? "lg:w-[23%] lg:min-w-[245px] lg:max-w-[320px]"
+            : "h-0 w-0 overflow-visible lg:h-auto"
         }`}
       >
         <button
@@ -200,19 +205,19 @@ export default function OverviewPage() {
           }`}
         >
           <VtScadaHudCard title="NAV — DVOR & DME">
-            <CategoryDonutChart slices={stats.navDonut} />
+            <CategoryDonutChart slices={stats.navDonut} subtitle="NAVIGATION AIDS · DVOR / DME" />
           </VtScadaHudCard>
 
           <VtScadaHudCard title="ILS — GP & LLZ">
-            <CategoryDonutChart slices={stats.ilsDonut} />
+            <CategoryDonutChart slices={stats.ilsDonut} subtitle="LANDING SYSTEM · GP / LLZ" />
           </VtScadaHudCard>
 
           <VtScadaHudCard title="COM — VHF Communication">
-            <CategoryDonutChart slices={stats.comDonut} />
+            <CategoryDonutChart slices={stats.comDonut} subtitle="AIR-GROUND VOICE · RX / TX" />
           </VtScadaHudCard>
 
           <VtScadaHudCard title="SURV — Radar & Surveillance">
-            <CategoryDonutChart slices={stats.survDonut} />
+            <CategoryDonutChart slices={stats.survDonut} subtitle="AIRSPACE SURV · MSSR / PSR" />
           </VtScadaHudCard>
         </div>
       </div>

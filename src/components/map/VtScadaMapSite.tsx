@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type LType from "leaflet";
-import { ChevronLeft, RotateCcw, Search, SlidersHorizontal, Tag, X } from "lucide-react";
+import { RotateCcw, Search, Tag, X } from "lucide-react";
 import {
   AIRPORT_COORDS,
   ALARM_RECORDS,
@@ -59,7 +59,6 @@ export default function VtScadaMapSite({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [showLabels, setShowLabels] = useState(true);
-  const [filtersOpen, setFiltersOpen] = useState(true);
   const [visibleFirs, setVisibleFirs] = useState<Record<FirId, boolean>>({
     jakarta: true,
     makassar: true,
@@ -273,67 +272,35 @@ export default function VtScadaMapSite({
   };
 
   return (
-    <div className="vt-map-frame relative h-full w-full overflow-hidden border border-[#0D4A80]">
-      <div
-        ref={containerRef}
-        className="h-full w-full"
-        aria-label="Indonesia DGCA Airport Telemetry Map"
-      />
+    <div className="vt-map-frame vt-hud-panel flex h-full w-full flex-col overflow-hidden">
+      {/* Top Glassmorphic Map Control Bar (outside map canvas so nothing is covered) */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-1.5 border-b border-[#00FFFF]/20 bg-[#03112e]/85 px-2.5 py-1.5 backdrop-blur-md">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {/* Search ICAO / Name */}
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-2 top-1/2 h-3 w-3 -translate-y-1/2 text-[#00D4FF]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="ICAO / Site..."
+              aria-label="Filter sites by ICAO or name"
+              className="h-6 w-28 rounded border border-[#00D4FF]/35 bg-[#020B1F]/80 pl-6 pr-5 font-mono text-[10px] text-white placeholder-[#64748B] focus:border-[#00FFFF] focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear site search"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-white"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </div>
 
-      {/* Top-Left VTScada HUD Collapsible Filter Toolbar */}
-      <div className="absolute top-2 left-2 right-12 z-[450] flex flex-wrap items-center gap-1.5 pointer-events-none">
-        {!filtersOpen ? (
-          <button
-            type="button"
-            onClick={() => setFiltersOpen(true)}
-            title="Open Map Filters"
-            aria-label="Open Map Filters"
-            className="pointer-events-auto flex h-7 items-center gap-1.5 rounded-[3px] border border-[#0D4A80] bg-[#021436] px-2.5 text-[11px] font-semibold text-white shadow-md hover:border-[#00D4FF]"
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#00D4FF]" />
-            <span>Filter</span>
-            <span className="rounded-[2px] bg-[#005E78] px-1.5 py-0.5 font-mono text-[10px] text-white tabular-nums">
-              {filteredSites.length}/{sites.length}
-            </span>
-          </button>
-        ) : (
-          <div className="pointer-events-auto flex flex-wrap items-center gap-1 rounded-[3px] border border-[#0D4A80] bg-[#021436] px-2 py-1 shadow-md">
-            <button
-              type="button"
-              onClick={() => setFiltersOpen(false)}
-              title="Collapse Map Filters"
-              aria-label="Collapse Map Filters"
-              className="flex h-6 w-6 items-center justify-center rounded-[3px] border border-[#0D4A80] bg-[#001237] text-[#CBD5E1] hover:border-[#00D4FF] hover:text-white"
-            >
-              <ChevronLeft className="h-3.5 w-3.5" />
-            </button>
-
-            {/* Search ICAO / Name */}
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-1.5 top-1/2 h-3 w-3 -translate-y-1/2 text-[#94A3B8]" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="ICAO / Site..."
-                aria-label="Filter sites by ICAO or name"
-                className="h-6 w-28 rounded-[3px] border border-[#0D4A80] bg-[#001237] pl-6 pr-5 text-[10px] text-white placeholder-[#64748B] focus:border-[#00D4FF] focus:outline-none"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear site search"
-                  className="absolute right-1 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-white"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              )}
-            </div>
-
-            <div className="h-4 w-px bg-[#0D4A80]" />
-
-            {/* Status Filter Pills */}
+          {/* Status Filter Pills */}
+          <div className="flex flex-wrap items-center gap-1">
             {(
               [
                 { id: "all", label: "All", dot: "#00D4FF" },
@@ -349,10 +316,10 @@ export default function VtScadaMapSite({
                   key={f.id}
                   type="button"
                   onClick={() => setStatusFilter(f.id)}
-                  className={`flex h-6 items-center gap-1 rounded-[3px] border px-1.5 text-[10px] font-semibold transition-colors ${
+                  className={`flex h-6 items-center gap-1 rounded border px-1.5 text-[10px] font-semibold transition-colors ${
                     active
-                      ? "border-[#00D4FF] bg-[#005E78] text-white"
-                      : "border-[#0D4A80] bg-[#001237] text-[#CBD5E1] hover:border-[#38BDF8]"
+                      ? "border-[#00FFFF] bg-[#0080FF]/35 text-white shadow-[0_0_8px_rgba(0,212,255,0.28)]"
+                      : "border-[#0D4A80]/70 bg-[#020B1F]/70 text-[#CBD5E1] hover:border-[#00D4FF]"
                   }`}
                 >
                   {f.id !== "all" && (
@@ -368,115 +335,112 @@ export default function VtScadaMapSite({
                 </button>
               );
             })}
+          </div>
+        </div>
 
-            <div className="h-4 w-px bg-[#0D4A80]" />
+        {/* Right Group: FIR Toggles + Labels + Reset */}
+        <div className="flex flex-wrap items-center gap-1">
+          {(
+            [
+              { id: "jakarta", label: "WIIF" },
+              { id: "makassar", label: "WAAF" },
+            ] as const
+          ).map((fir) => {
+            const active = visibleFirs[fir.id];
+            return (
+              <button
+                key={fir.id}
+                type="button"
+                onClick={() =>
+                  setVisibleFirs((prev) => ({ ...prev, [fir.id]: !prev[fir.id] }))
+                }
+                className={`h-6 rounded border px-1.5 font-mono text-[10px] font-bold ${
+                  active
+                    ? "border-[#00FFFF] bg-[#005E78]/80 text-white"
+                    : "border-[#0D4A80]/70 bg-[#020B1F]/70 text-[#64748B] hover:text-[#CBD5E1]"
+                }`}
+              >
+                {fir.label}
+              </button>
+            );
+          })}
 
-            {/* FIR Toggles */}
-            {(
-              [
-                { id: "jakarta", label: "WIIF" },
-                { id: "makassar", label: "WAAF" },
-              ] as const
-            ).map((fir) => {
-              const active = visibleFirs[fir.id];
-              return (
-                <button
-                  key={fir.id}
-                  type="button"
-                  onClick={() =>
-                    setVisibleFirs((prev) => ({ ...prev, [fir.id]: !prev[fir.id] }))
-                  }
-                  className={`h-6 rounded-[3px] border px-1.5 font-mono text-[10px] font-bold ${
-                    active
-                      ? "border-[#00D4FF] bg-[#005E78] text-white"
-                      : "border-[#0D4A80] bg-[#001237] text-[#64748B] hover:text-[#CBD5E1]"
-                  }`}
-                >
-                  {fir.label}
-                </button>
-              );
-            })}
+          <button
+            type="button"
+            onClick={() => setShowLabels((v) => !v)}
+            title="Toggle ICAO Labels"
+            className={`flex h-6 items-center gap-1 rounded border px-1.5 text-[10px] font-semibold ${
+              showLabels
+                ? "border-[#00FFFF] bg-[#005E78]/80 text-white"
+                : "border-[#0D4A80]/70 bg-[#020B1F]/70 text-[#94A3B8] hover:text-white"
+            }`}
+          >
+            <Tag className="h-3 w-3" />
+            Labels
+          </button>
 
-            {/* Label Toggle */}
-            <button
-              type="button"
-              onClick={() => setShowLabels((v) => !v)}
-              title="Toggle ICAO Labels"
-              className={`flex h-6 items-center gap-1 rounded-[3px] border px-1.5 text-[10px] font-semibold ${
-                showLabels
-                  ? "border-[#00D4FF] bg-[#005E78] text-white"
-                  : "border-[#0D4A80] bg-[#001237] text-[#94A3B8] hover:text-white"
-              }`}
-            >
-              <Tag className="h-3 w-3" />
-              Labels
-            </button>
+          <button
+            type="button"
+            onClick={handleResetView}
+            title="Reset Filters & View"
+            className="flex h-6 items-center gap-1 rounded border border-[#0D4A80]/70 bg-[#020B1F]/70 px-1.5 text-[10px] font-semibold text-[#CBD5E1] hover:border-[#00FFFF] hover:text-white"
+          >
+            <RotateCcw className="h-3 w-3" />
+            Reset
+          </button>
+        </div>
+      </div>
 
-            {/* Reset */}
-            <button
-              type="button"
-              onClick={handleResetView}
-              title="Reset Filters & View"
-              className="flex h-6 items-center gap-1 rounded-[3px] border border-[#0D4A80] bg-[#001237] px-1.5 text-[10px] font-semibold text-[#CBD5E1] hover:border-[#00D4FF] hover:text-white"
-            >
-              <RotateCcw className="h-3 w-3" />
-              Reset
-            </button>
+      {/* Unobstructed Map Canvas */}
+      <div className="relative min-h-0 flex-1">
+        <div
+          ref={containerRef}
+          className="h-full w-full"
+          aria-label="Indonesia DGCA Airport Telemetry Map"
+        />
+
+        {/* Empty Filter State */}
+        {filteredSites.length === 0 && (
+          <div className="pointer-events-none absolute inset-x-0 top-4 z-[450] flex justify-center">
+            <div className="pointer-events-auto flex items-center gap-3 rounded border border-[#00D4FF]/60 bg-[#021436]/95 px-3 py-1.5 text-xs text-white shadow-md backdrop-blur-md">
+              <span>No sites match the active filter.</span>
+              <button
+                type="button"
+                onClick={handleResetView}
+                className="rounded bg-[#005E78] px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-[#0080FF]"
+              >
+                Reset Filters
+              </button>
+            </div>
           </div>
         )}
       </div>
 
-      {/* Empty Filter State */}
-      {filteredSites.length === 0 && (
-        <div className="absolute inset-x-0 top-14 z-[450] flex justify-center pointer-events-none">
-          <div className="pointer-events-auto flex items-center gap-3 rounded-[3px] border border-[#0D4A80] bg-[#021436] px-3 py-1.5 text-xs text-white shadow-md">
-            <span>No sites match the active filter.</span>
-            <button
-              type="button"
-              onClick={handleResetView}
-              className="rounded-[3px] bg-[#005E78] px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-[#0080FF]"
-            >
-              Reset Filters
-            </button>
-          </div>
+      {/* Compact Bottom Legend Strip (outside map canvas) */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[#00FFFF]/20 bg-[#03112e]/85 px-2.5 py-1 text-[10px] text-[#CBD5E1] backdrop-blur-md">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+          <span className="flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-[#22C55E]" /> Normal
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-[#F97316]" /> Warning
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-[#EF4444]" /> Alarm
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="vt-alarm-blink h-2 w-2 rounded-full bg-[#EF4444] ring-1 ring-white" /> Unacked
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full border border-white/40 bg-[#64748B]" /> Comm Err
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-[#A855F7]" /> Disabled
+          </span>
         </div>
-      )}
-
-      {/* VTScada Legend Overlay (bottom-right) */}
-      <div className="pointer-events-none absolute bottom-2 right-2 z-[450] w-36 rounded-sm border border-[#475569]/70 bg-[#1E293B]/88 px-2.5 py-2 text-[10px] text-white backdrop-blur-[2px]">
-        <div className="mb-1 border-b border-white/15 pb-0.5 text-center font-semibold text-[#E2E8F0]">
-          Legend
-        </div>
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#111827] border border-white/30" />
-            <span>Invalid Data</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#EF4444]" />
-            <span>Alarm</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#22C55E]" />
-            <span>Normal</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="vt-alarm-blink h-2.5 w-2.5 rounded-full bg-[#EF4444] ring-1 ring-white" />
-            <span>Alarm Unacked</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#F97316]" />
-            <span>Warning</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#64748B] border border-white/40" />
-            <span>Comm Error</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#A855F7]" />
-            <span>Polling Disabled</span>
-          </div>
-        </div>
+        <span className="font-mono text-[9px] text-[#00FFFF] tabular-nums">
+          SHOWING {filteredSites.length}/{sites.length} NODES
+        </span>
       </div>
     </div>
   );
